@@ -70,14 +70,17 @@ const CA_STATE_RULES = {
   },
   confirmed2026: {
     losAngeles: {
-      dates: ["April 18–21, 2026 (Auction 2026A)", "June 6–9, 2026 (Auction 2026B)"],
+      // Updated 2026-11-29 from the county's own Schedule of Upcoming Auctions page, read that day.
+      // The page lists only these two, both labelled 2026B, and no longer lists the April or June
+      // dates that used to be here. No parcel count is published on the page, so the old
+      // "2,277+ parcels" claim was removed rather than carried forward unsourced.
+      dates: ["October 17–20, 2026 (Online Auction 2026B, closed)", "December 5–8, 2026 (Follow-Up Online Auction 2026B)"],
       platform: "GovEase — govease.com/los-angeles",
-      redemptionDeadline: ["April 17, 2026 5PM (2026A)", "June 5, 2026 5PM (2026B)"],
-      registrationDeadline: ["April 14, 2026 1PM (2026A)", "June 2, 2026 1PM (2026B)"],
-      payoffDeadline: ["April 24, 2026 1PM (2026A)", "June 12, 2026 1PM (2026B)"],
-      parcels: "2,277+ tax-defaulted properties as of January 2026 resolution",
-      source: "LA County Board of Supervisors Resolution Jan 6, 2026 + ttc.lacounty.gov",
-      alert: "⚡ CONFIRMED — LA County 2026A: Apr 18–21 + 2026B: Jun 6–9 via GovEase"
+      redemptionDeadline: ["October 16, 2026 5PM PT (Oct auction)", "December 4, 2026 5PM PT (Dec follow-up)"],
+      registrationDeadline: ["October 13, 2026 1PM PT (Oct auction)", "December 1, 2026 1PM PT (Dec follow-up)"],
+      payoffDeadline: ["October 23, 2026 1PM PT (Oct auction)", "December 11, 2026 1PM PT (Dec follow-up)"],
+      source: "LA County Treasurer and Tax Collector, Schedule of Upcoming Auctions, https://ttc.lacounty.gov/schedule-of-upcoming-auctions/, read 2026-11-29",
+      alert: "⚡ CONFIRMED — LA County Follow-Up Online Auction (2026B): Dec 5–8, 2026 via GovEase"
     },
     riverside: {
       dates: ["April 23–28, 2026"],
@@ -183,7 +186,7 @@ const CA_COUNTIES = [
   {county:"Kings",url:"https://www.countyofkings.com/treasurer",platform:"Bid4Assets",saleMonth:"As scheduled"},
   {county:"Lake",url:"https://www.lakecountyca.gov/treasurer",platform:"Bid4Assets",saleMonth:"As scheduled"},
   {county:"Lassen",url:"https://www.lassencounty.org/treasurer",platform:"Bid4Assets",saleMonth:"As scheduled"},
-  {county:"Los Angeles",url:"https://ttc.lacounty.gov/schedule-of-upcoming-auctions/",platform:"GovEase — govease.com/los-angeles",saleDate2026:"April 18–21 (2026A) + June 6–9 (2026B)",alert:"⚡ CONFIRMED: Apr 18–21 + Jun 6–9, 2026. 2,277+ parcels. GovEase. Redeem by Apr 17 / Jun 5."},
+  {county:"Los Angeles",url:"https://ttc.lacounty.gov/schedule-of-upcoming-auctions/",platform:"GovEase — govease.com/los-angeles",saleDate2026:"Dec 5–8, 2026 (Follow-Up Online Auction 2026B). Oct 17–20, 2026 auction closed.",alert:"⚡ CONFIRMED: Follow-Up Online Auction (2026B), Dec 5–8, 2026 on GovEase. Redeem by Dec 4, 2026 5PM PT. Register and deposit by Dec 1, 2026 1PM PT.",verifiedDate:"November 2026"},
   {county:"Madera",url:"https://www.maderacounty.com/government/treasurer-tax-collector/property-tax/defaulted-taxes",platform:"Bid4Assets or GovEase",saleMonth:"Spring/Summer",note:"Excess proceeds deadlines: May 29, 2026 + Aug 27, 2026"},
   {county:"Marin",url:"https://www.marincounty.gov/departments/finance/property-tax/tax-defaulted-land-sales",platform:"GovEase",saleMonth:"Typically Spring"},
   {county:"Mariposa",url:"https://www.mariposacounty.org/treasurer",platform:"Bid4Assets",saleMonth:"As scheduled"},

@@ -94,6 +94,14 @@ const slug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u
 const write = (rel, html) => { const p = path.join(PUB, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); };
 const typeName = (t) => (TYPES.find(([k]) => k === t) || [t, 'Other'])[1];
 
+// What a state's rows are called, singular when there is exactly one of them.
+// DC has a single row and used to read "1 records" on the home page and in search.
+// CT lists towns and LA lists parishes, so each needs its own singular too.
+const unitLabel = (code, n) => {
+  const [one, many] = code === 'CT' ? ['town', 'towns'] : code === 'LA' ? ['parish', 'parishes'] : ['record', 'records'];
+  return n === 1 ? one : many;
+};
+
 function renderValue(v, depth = 0) {
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '';
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
@@ -470,13 +478,13 @@ function homePage() {
     <span class="card-top"><span class="code">${s.code}</span><span class="pill t-none">${PENDING_LABEL}</span></span>
     <span class="card-name">${esc(s.name)}</span>
     <span class="card-facts"><span>${PENDING_LABEL}</span></span>
-    <span class="card-foot">${s.counties.length} ${s.code === 'CT' ? 'towns' : s.code === 'LA' ? 'parishes' : 'records'}</span>
+    <span class="card-foot">${s.counties.length} ${unitLabel(s.code, s.counties.length)}</span>
   </a></li>` : `<li class="card" data-type="${s.type}" data-name="${esc(s.name.toLowerCase())} ${s.code.toLowerCase()}">
   <a href="/state/${s.code.toLowerCase()}/">
     <span class="card-top"><span class="code">${s.code}</span><span class="pill t-${s.type}" title="${esc(s.typeLabel)}">${esc(typeName(s.type))}</span></span>
     <span class="card-name">${esc(s.name)}</span>
     <span class="card-facts"><span><b>Rate</b> ${esc(s.rate)}</span><span><b>Redemption</b> ${esc(s.redemption)}</span></span>
-    <span class="card-foot">${s.counties.length} ${s.code === 'CT' ? 'towns' : s.code === 'LA' ? 'parishes' : 'records'}${s.fresh.status !== 'unconfirmed' ? ' · checked ' + esc(s.fresh.lastChecked || '') : ''}</span>
+    <span class="card-foot">${s.counties.length} ${unitLabel(s.code, s.counties.length)}${s.fresh.status !== 'unconfirmed' ? ' · checked ' + esc(s.fresh.lastChecked || '') : ''}</span>
   </a></li>`).join('');
   const body = `
 <section class="hero">
