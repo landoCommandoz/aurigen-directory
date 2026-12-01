@@ -31,6 +31,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
+    // Serves /about/ from about/index.html. The built-in redirect for the unslashed URL is
+    // always a 307; there is no value here that emits a 301. The Worker sends that 301 itself
+    // (canonicalRedirect in src/worker.js) before the request reaches this asset layer.
+    // Do not switch this to "none": the slashed URL would stop resolving to the folder index.
     "html_handling": "auto-trailing-slash",
     "run_worker_first": ["!/assets/*", "/*"]
   },

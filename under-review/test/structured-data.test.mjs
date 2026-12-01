@@ -37,6 +37,11 @@ function builtPages() {
   if (fs.existsSync(stateDir)) {
     for (const d of fs.readdirSync(stateDir)) {
       if (exists(`state/${d}/index.html`)) pages.set(`/state/${d}/`, read(`state/${d}/index.html`));
+      const sub = path.join(stateDir, d);
+      if (!fs.statSync(sub).isDirectory()) continue;
+      for (const c of fs.readdirSync(sub)) {
+        if (exists(`state/${d}/${c}/index.html`)) pages.set(`/state/${d}/${c}/`, read(`state/${d}/${c}/index.html`));
+      }
     }
   }
   const lessons = path.join(PUB, 'start-here', 'lessons');
@@ -63,7 +68,7 @@ test('every built page has clean structured data', () => {
 });
 
 test('every state page carries a breadcrumb trail, and the home page carries the organisation', () => {
-  const states = [...PAGES.keys()].filter((k) => k.startsWith('/state/'));
+  const states = [...PAGES.keys()].filter((k) => /^\/state\/[a-z]{2}\/$/.test(k));
   assert.equal(states.length, 51, `expected 51 state pages, got ${states.length}`);
   for (const k of states) {
     assert.match(PAGES.get(k), /"@type":"BreadcrumbList"/, `${k} has no breadcrumb markup`);

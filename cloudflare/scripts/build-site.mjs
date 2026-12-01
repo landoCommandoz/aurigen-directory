@@ -18,6 +18,7 @@ import { stateDesc, figuresIn, DESC_LIMIT } from './state-desc.mjs';
 // The five beginner lessons. PARKED: LESSONS_APPROVED is false, so nothing below writes them,
 // links them or puts them in the sitemap. See the note at the top of lessons.mjs.
 import { LESSONS_APPROVED, lessons, lessonsIndexBody, LESSONS_BASE } from './lessons.mjs';
+import { floridaCountyPages, floridaCountyGuideSection } from './fl-counties.mjs';
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -429,6 +430,7 @@ function page({ title, desc, canonical, body, extraHead = '' }) {
     : canonical === '/start-here/' ? 'start-here'
     : canonical === '/about/' ? 'about'
     : canonical === '/legal/' ? 'legal'
+    : /^\/state\/[a-z]{2}\/.+\/$/.test(canonical) ? 'county'
     : canonical.startsWith('/state/') ? 'state'
     : 'other';
   return `<!doctype html>
@@ -518,6 +520,10 @@ function homePage() {
 // ---------- state ----------
 const unmatchedAll = {};
 const builtStatePages = new Map();
+// The four Florida county guides. Built from the approved drafts, then wrapped in page()
+// at the write step below so they get the same head, nav, canonical link and disclaimer
+// as every other page. statePage() links them from Florida only.
+const FL_COUNTIES = floridaCountyPages({ esc, disclaimer: DISCLAIMER });
 // Every page that is not a state page, kept by the address it is served at, so the checks at the
 // end of this file can read the real built HTML rather than re-rendering it.
 const otherBuiltPages = new Map();
@@ -600,6 +606,7 @@ function statePage(st) {
   if (!PEND && !L && st.auctionSignup?.directLink) sources.push(link(st.auctionSignup.directLink, 'Auction platform'));
   if (!PEND && !L) for (const fc of st.featuredCounties) if (isUrl(fc.link)) sources.push(link(fc.link, `${fc.name} County office`));
 
+  const guides = st.code === 'FL' ? floridaCountyGuideSection(FL_COUNTIES, esc) : '';
   const body = `
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">All states</a> / ${esc(st.name)}</nav>
 <section class="state-head">
@@ -610,7 +617,7 @@ function statePage(st) {
   ${changes}
   ${!PEND && !L && st.investorAlert ? `<div class="callout">${renderValue(st.investorAlert)}</div>` : ''}
 </section>
-
+${guides}
 <section class="counties-sec" id="counties">
   <div class="sec-head"><h2>${countyLabel} <span class="count">${st.counties.length}</span></h2>${PEND ? '' : legend}</div>
   ${st.code === 'CT' ? '<p class="muted">Connecticut sells tax liens town by town. The map shows its eight counties for orientation; pick a town from the list.</p>' : ''}
@@ -1056,6 +1063,19 @@ if (LESSONS_APPROVED) {
   for (const l of LESSONS) writePage(`${LESSONS_BASE.replace(/^\/|\/$/g, '')}/${l.slug}/index.html`, `${LESSONS_BASE}${l.slug}/`, lessonPage(l));
 }
 writePage('legal/index.html', '/legal/', legalPage());
+for (const c of FL_COUNTIES) {
+  const crumbs = breadcrumbJsonLd(
+    [['All states', '/'], ['Florida', '/state/fl/'], [c.crumb, c.path]],
+    `${c.path} breadcrumb`,
+  );
+  writePage(`state/fl/${c.slug}/index.html`, c.path, page({
+    title: c.title,
+    desc: c.desc,
+    canonical: c.path,
+    body: c.body,
+    extraHead: crumbs,
+  }));
+}
 writePage('404.html', '/404', notFound());
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /extras/\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 // The sheet is in the sitemap only once it is listed, because until then it answers with
@@ -1066,7 +1086,7 @@ write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /extras/\nSitemap: ${SIT
 // The lessons join the sitemap only when they are approved, for the same reason as the sheet:
 // while they are parked they are noindex, and a sitemap entry would be asking to be indexed and
 // refusing in the same breath.
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/start-here/', '/about/', '/legal/', ...(SHEET_LISTED ? [SHEET_PATH] : []), ...(LESSONS_APPROVED ? [LESSONS_BASE, ...LESSONS.map((l) => `${LESSONS_BASE}${l.slug}/`)] : []), ...states.map((s) => `/state/${s.code.toLowerCase()}/`)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join('')}</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/start-here/', '/about/', '/legal/', ...(SHEET_LISTED ? [SHEET_PATH] : []), ...(LESSONS_APPROVED ? [LESSONS_BASE, ...LESSONS.map((l) => `${LESSONS_BASE}${l.slug}/`)] : []), ...states.map((s) => `/state/${s.code.toLowerCase()}/`), ...FL_COUNTIES.map((c) => c.path)].map((u) => `<url><loc>${SITE_URL}${u}</loc></url>`).join('')}</urlset>\n`);
 // ---------- the parked lessons, as files Lando can open ----------
 // Run with LESSONS_PREVIEW=1 and the five lessons plus their index are written OUTSIDE public/,
 // into preview/lessons-<date>/, as self-contained files: the stylesheet inlined so they need no

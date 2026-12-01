@@ -312,6 +312,7 @@ main { counter-reset: plate; }
    Lando: "Lessons get more air than state pages: no ruled density behind running text." */
 [data-page="lesson"] .prose > h2:first-child::before,
 [data-page="lessons"] .prose > h2:first-child::before,
+[data-page="county"] .prose > h2:first-child::before,
 [data-page="start-here"] .prose > h2:first-child::before,
 [data-page="about"] .prose > h2:first-child::before,
 [data-page="legal"] .prose > h2:first-child::before { content: none; }
@@ -562,17 +563,18 @@ main { counter-reset: plate; }
 /* LESSONS GET MORE AIR. Lando's instruction, and the one place this file deliberately differs
    from the rest of the book: longer leading, a wider gap between sections, a narrower measure,
    and no rule, no tint and no dotted leader anywhere behind the running text. A lesson is read
-   once from the top; a state page is consulted. They should not feel the same. */
-[data-page="lesson"] body, [data-page="lessons"] body { font-size: 17px; }
-[data-page="lesson"] main { max-width: 44rem; }
-[data-page="lesson"] .prose { max-width: 38rem; margin-top: 1.5rem; }
-[data-page="lesson"] .prose p { max-width: 60ch; line-height: 1.75; margin: 0 0 1.15em; }
-[data-page="lesson"] .prose h2 { margin-top: 2.5em; font-size: 1.25rem; }
-[data-page="lesson"] .prose h3 { margin-top: 2em; }
-[data-page="lesson"] .prose li { line-height: 1.7; margin: .5rem 0; }
+   once from the top; a state page is consulted. They should not feel the same.
+   A county guide is the same kind of page: it is read from the top, so it uses this measure. */
+[data-page="lesson"] body, [data-page="lessons"] body, [data-page="county"] body { font-size: 17px; }
+[data-page="lesson"] main, [data-page="county"] main { max-width: 44rem; }
+[data-page="lesson"] .prose, [data-page="county"] .prose { max-width: 38rem; margin-top: 1.5rem; }
+[data-page="lesson"] .prose p, [data-page="county"] .prose p { max-width: 60ch; line-height: 1.75; margin: 0 0 1.15em; }
+[data-page="lesson"] .prose h2, [data-page="county"] .prose h2 { margin-top: 2.5em; font-size: 1.25rem; }
+[data-page="lesson"] .prose h3, [data-page="county"] .prose h3 { margin-top: 2em; }
+[data-page="lesson"] .prose li, [data-page="county"] .prose li { line-height: 1.7; margin: .5rem 0; }
 [data-page="lesson"] .law-list li { border-bottom: 0; padding: .55rem 0 .55rem .9rem; }
-[data-page="lesson"] .crumbs { border-bottom: 1px solid var(--hair); padding-bottom: .2rem; }
-[data-page="lesson"] h1 { font-size: 1.875rem; line-height: 1.2; margin-top: .6rem; }
+[data-page="lesson"] .crumbs, [data-page="county"] .crumbs { border-bottom: 1px solid var(--hair); padding-bottom: .2rem; }
+[data-page="lesson"] h1, [data-page="county"] h1 { font-size: 1.875rem; line-height: 1.2; margin-top: .6rem; }
 
 /* A statement with its statute beside it. The source steps into the margin on a wide screen,
    which is direction 1's third signature: on a plat sheet the authority for a line is written
@@ -596,7 +598,7 @@ main { counter-reset: plate; }
     margin-top: 0; font-size: .8125rem; color: var(--ink-soft);
   }
   .law-list .src .muted { display: block; margin-left: 0; }
-  [data-page="lesson"] .prose, [data-page="start-here"] .prose { max-width: 38rem; }
+  [data-page="lesson"] .prose, [data-page="county"] .prose, [data-page="start-here"] .prose { max-width: 38rem; }
 }
 
 /* A LINK THAT IS THE WHOLE OF ITS ROW IS A TAP TARGET, NOT A PHRASE.
