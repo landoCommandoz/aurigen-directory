@@ -54,7 +54,8 @@ const pageKind = (rel) => {
   if (url === '/about/') return 'about';
   if (url === '/legal/') return 'legal';
   if (url === '/rules-sheet/') return 'sheet';
-  if (url.startsWith('/state/')) return 'state';
+  if (/^\/state\/[a-z]{2}\/$/.test(url)) return 'state';
+  if (/^\/state\/[a-z]{2}\/[^/]+\/$/.test(url)) return 'county';
   return 'other';
 };
 

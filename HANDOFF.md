@@ -1,6 +1,14 @@
 # AURIGEN HANDOFF DOCUMENT
 ## Updated after every session. Read before every session.
 
+### SESSION (2026-12-01): TRAILING-SLASH 301s AND FOUR FLORIDA COUNTY GUIDES
+
+Not deployed. The live site still 307s unslashed HTML URLs until the Aurigen site restore job is run on this branch.
+
+- **301s live in `canonicalRedirect()` in `cloudflare/src/worker.js`.** `html_handling` stays `auto-trailing-slash`. An unslashed page, a `.html` alias, and an `index.html` alias 301 to the slashed canonical URL and keep the query string. `www` and `workers.dev` fold that slash into the same host 301, so `/state/fl` is one hop. `/assets/`, `/api/`, real file extensions, `/extras`, `/rules-sheet/unlock`, `/rules-sheet/sheet.csv`, and `/404.html` are left alone. The bare `/rules-sheet` path still lands on `/rules-sheet/`.
+- **Four county guides:** `/state/fl/miami-dade/`, `/state/fl/broward/`, `/state/fl/palm-beach/`, `/state/fl/hillsborough/`. Copy is the approved drafts in `cloudflare/content/fl/`. The build throws if an en dash or an em dash reaches the page. Florida links them above the county list. They are in `sitemap.xml`.
+- **Checks:** `cd cloudflare && npm run build` PASS (check-law 51 states, structured data 62 blocks over 66 pages). `node --test ../under-review/test/*.test.mjs` 151 pass, 0 fail, including the new redirect tests and the five county-guide tests.
+
 ### SESSION (2026-11-17, night): THE FIVE LESSONS ARE LIVE UNDER START HERE
 
 Lando approved work item 4 in the room with his PIN (room queue id 5, decided 2026-11-17 22:42,

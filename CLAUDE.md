@@ -9,6 +9,11 @@ GHL: pit-538dfecf-570a-4f22-aca7-c72cddae8990
 STRIPE: https://buy.stripe.com/14AaEXfcU3aYdCX55E2VG02
 BOOKING: https://api.leadconnectorhq.com/widget/bookings/investor-clarity-call-5oVY4
 
+## SESSION (2026-12-01) — slash 301s and four Florida county guides (not live until restore)
+
+- Unslashed HTML URLs, `.html` aliases, and `index.html` aliases 301 to the slashed canonical URL from `canonicalRedirect()` in `cloudflare/src/worker.js`, query string kept. `www` and `workers.dev` do that in the same hop. `html_handling` stays `auto-trailing-slash`. `/assets/`, `/api/`, real file extensions, `/extras`, Rules Sheet subpaths, and `/404.html` are unchanged.
+- County guides at `/state/fl/miami-dade/`, `/state/fl/broward/`, `/state/fl/palm-beach/`, and `/state/fl/hillsborough/`, linked from `/state/fl/` and listed in the sitemap. Drafts in `cloudflare/content/fl/`. The build refuses an en dash or an em dash in that copy.
+
 ## Report for Lando (from Lando, 2026-11-07). This replaces the old hub block entirely.
 Every report ends with this block and nothing comes after it. Write the same block to
 C:\SmallHours\vault\hub\platbook.md every time (the hub files are named products, machine-shop,

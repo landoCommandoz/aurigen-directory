@@ -63,13 +63,56 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/i;
 // calling it directly. See under-review/test/canonical.test.mjs.
 export const canonicalHost = () => CANONICAL_HOST;
 
+// Pages are folder indexes (about/index.html, state/fl/index.html). Cloudflare's
+// html_handling "auto-trailing-slash" serves the slashed URL and 307s everything else.
+// There is no html_handling value that emits a 301, so the 301 is sent here, before
+// env.ASSETS.fetch, and the asset setting is left as it is so the slashed URL still serves.
+//
+// A real file keeps its extension: .css, .js, .json, .xml, .txt, .png, .ico and the rest.
+// /assets/ and /api/ are not pages. /extras/ and everything under /rules-sheet/ are drawn
+// by this Worker (the bare /rules-sheet page is the one exception: its canonical URL has
+// the slash, and the sheet module already 301s the bare path). /404.html is a real file,
+// not an alias of a folder index, so it is left for the asset layer too.
+const STATIC_FILE = /\.(?:css|js|mjs|map|json|xml|txt|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|otf|csv|ics|pdf|webmanifest|gz|br|wasm|mp4|webm)$/i;
+
+function canonicalPagePath(pathname) {
+  if (pathname === '/404' || pathname === '/404.html') return null;
+  if (pathname === '/assets' || pathname.startsWith('/assets/')) return null;
+  if (pathname === '/api' || pathname.startsWith('/api/')) return null;
+  if (pathname === '/extras' || pathname.startsWith('/extras/')) return null;
+  if (pathname.startsWith('/rules-sheet/')) return null;
+
+  let path = pathname;
+  const lower = path.toLowerCase();
+  if (lower.endsWith('/index.html')) path = path.slice(0, -'index.html'.length);
+  else if (lower.endsWith('.html')) path = path.slice(0, -'.html'.length) || '/';
+  else if (STATIC_FILE.test(path)) return null;
+
+  if (path !== '/' && !path.endsWith('/')) path += '/';
+  return path === pathname ? null : path;
+}
+
 export function canonicalRedirect(urlString) {
   const url = new URL(urlString);
-  if (url.hostname === CANONICAL_HOST || LOCAL.test(url.hostname)) return null;
+  const local = LOCAL.test(url.hostname);
+  const onCanonical = url.hostname === CANONICAL_HOST;
+  const nextPath = canonicalPagePath(url.pathname);
+  // Already on the real host, or on the local dev host: only the slash (or an .html alias)
+  // can still be wrong. Localhost is not sent to the public host, or `wrangler dev` would
+  // redirect away from itself. A same-host slash redirect stays on the dev server.
+  if (onCanonical || local) {
+    if (!nextPath) return null;
+    const to = new URL(urlString);
+    to.pathname = nextPath;
+    return to.toString();
+  }
   const to = new URL(urlString);
   to.protocol = 'https:';
   to.hostname = CANONICAL_HOST;
   to.port = '';
+  // Fold the slash into this same hop. www.theplatbook.com/state/fl must land on
+  // https://theplatbook.com/state/fl/ in one 301, not on the unslashed path first.
+  if (nextPath) to.pathname = nextPath;
   return to.toString();
 }
 
