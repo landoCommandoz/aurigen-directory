@@ -1,6 +1,18 @@
 # AURIGEN HANDOFF DOCUMENT
 ## Updated after every session. Read before every session.
 
+### SESSION (2026-12-02): 2026 PLAYBOOK CHECKOUT LINKS, NOT DEPLOYED
+
+Not deployed and not merged. The live site does not show these offers until this branch is restored on purpose.
+
+- **Data:** `cloudflare/data/polar-links.json` holds 20 state Playbooks at $19 (FL, TX, GA, AZ, CA, IL, NJ, IN, CO, SC, MD, OH, AL, IA, MS, UT, NC, TN, NV, MI), the FL+TX+GA bundle at $39, the 20-state library at $129, and the free 2026 cheat sheet.
+- **Where they show:** a "2026 State Playbooks" block on `/`, after the Rules Sheet band, and a "2026 Playbook" plate on each of those 20 state pages, immediately before Sources. Other states, including New York, have no Polar link. Checkout links use `target="_blank"` and `rel="noopener"`. The rows are at least 44px tall.
+- **Free promise:** the home lead, the footer, About, and each offer say the web pages stay free to read, with no sign-up and no paywall, and that the PDFs are optional. The free cheat sheet is named as a separate PDF, not the Rules Sheet.
+- **Pending states:** GA, IN, and TN do not print their product titles. Those titles name a sale type, a redemption, a barment, or a tax sale, and the pending-state guard still passes (4 states: GA, IN, NY, TN). The home page list uses "2026 Playbook for Georgia" (and the same shape for Indiana and Tennessee) instead of those titles. The checkout address is still the real one.
+- **Check:** `node scripts/polar-offers.mjs` checks the data file. `build-site.mjs` then reads the built HTML and fails if `/` is missing any of the 23 URLs, if a Playbook state is missing its four URLs, if the new copy contains an en dash or an em dash, or if a pending offer states a sale type or a rate.
+- **Left alone:** `worker.js`, wrangler routes, D1, cron, `PAID_EXTRAS`, and `/rules-sheet/`.
+- **Proof, 2026-12-02:** `cd cloudflare && npm ci && npm run check && npm run build` passed. check-law PASS, 51 states. Pending states asserting nothing: 4. County text clean. Structured data 62 blocks over 66 pages, zero errors. Polar line: 23 checkout URLs on `/`, 4 on each of 20 state pages. In Chrome at 375 and 1440, no sideways overflow, every Playbook link at least 44px tall, and a click on Florida's $19 link opened a Polar checkout in a new tab while the state page stayed put.
+
 ### SESSION (2026-12-01): TRAILING-SLASH 301s AND FOUR FLORIDA COUNTY GUIDES
 
 Not deployed. The live site still 307s unslashed HTML URLs until the Aurigen site restore job is run on this branch.
