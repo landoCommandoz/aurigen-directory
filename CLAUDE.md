@@ -9,6 +9,12 @@ GHL: pit-538dfecf-570a-4f22-aca7-c72cddae8990
 STRIPE: https://buy.stripe.com/14AaEXfcU3aYdCX55E2VG02
 BOOKING: https://api.leadconnectorhq.com/widget/bookings/investor-clarity-call-5oVY4
 
+## SESSION (2026-12-02) — 2026 Playbook checkout links wired (not live)
+
+- The 23 Polar checkout links are in `cloudflare/data/polar-links.json` and the build prints them on `/` and on the 20 state pages that have a Playbook, in a section before Sources. Each checkout link opens in a new tab. The pages stay free to read, with no sign-up and no paywall. The Playbook PDFs are described as optional and sold separately.
+- Georgia, Indiana, and Tennessee are still pending. Their offer labels do not use the product titles, because those titles name a sale type, a redemption, a barment, or a tax sale. The home page list uses the same plain labels for those three. New York has no Playbook block.
+- The build fails if a Playbook URL is missing, if an en dash or an em dash shows up in the new copy, or if a pending offer states a sale type or a rate. `worker.js`, the wrangler routes, D1, cron, `PAID_EXTRAS`, and `/rules-sheet/` were not changed. Nothing here is deployed.
+
 ## SESSION (2026-12-01) — slash 301s and four Florida county guides (not live until restore)
 
 - Unslashed HTML URLs, `.html` aliases, and `index.html` aliases 301 to the slashed canonical URL from `canonicalRedirect()` in `cloudflare/src/worker.js`, query string kept. `www` and `workers.dev` do that in the same hop. `html_handling` stays `auto-trailing-slash`. `/assets/`, `/api/`, real file extensions, `/extras`, Rules Sheet subpaths, and `/404.html` are unchanged.

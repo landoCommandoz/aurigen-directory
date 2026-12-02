@@ -294,6 +294,43 @@ main { padding: 0 clamp(.75rem, 3vw, 2rem) 3rem; max-width: 1180px; margin: 0 au
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn.ghost:hover { background: var(--linen-3); color: var(--ink); }
 
+/* Optional 2026 Playbook PDFs. The pages stay free; these rows are the checkout links.
+   Square, ruled, 48px tall, the same stamp as a button. The first row is filled so the
+   offer on the page you are reading is the one that reads as the action. */
+.playbook-offers, .playbook-states {
+  list-style: none; margin: .75rem 0 0; padding: 0;
+}
+.playbook-offers { display: grid; gap: .5rem; width: 100%; max-width: 42rem; }
+.playbook-offers li { min-width: 0; }
+.playbook-offers a { width: 100%; }
+.playbook-states {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); column-gap: 1.25rem;
+}
+.playbook-offers a, .playbook-states a {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  min-height: 48px; padding: .55rem .75rem;
+  color: var(--ink); text-decoration: none; background: var(--linen);
+  border: 1px solid var(--ink);
+}
+.playbook-states a {
+  border: 0; border-bottom: 1px dotted var(--hair); background: transparent; padding: .55rem 0;
+}
+.playbook-name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.playbook-price {
+  flex: none; font: 600 .8125rem/1 var(--label); letter-spacing: .06em;
+}
+.playbook-offers a.is-own { background: var(--ink); color: var(--linen); }
+.playbook-offers a:hover, .playbook-offers a:focus-visible,
+.playbook-offers a.is-own:hover, .playbook-offers a.is-own:focus-visible {
+  background: var(--survey); border-color: var(--survey); color: var(--linen);
+}
+.playbook-states a:hover, .playbook-states a:focus-visible { background: var(--linen-2); }
+.playbook-states a:hover .playbook-name, .playbook-states a:focus-visible .playbook-name { text-decoration: underline; }
+.prose .playbook-offers, .prose .playbook-states { padding-left: 0; }
+.prose .playbook-offers li, .prose .playbook-states li,
+.prose .playbook-offers a, .prose .playbook-states a { max-width: none; }
+.sheet-band .playbook-states { max-width: none; }
+
 /* ---------------------------------------------------------------------------
    PLATES. Every major section is a numbered plate, which is the signature of this direction.
    The numbers are drawn by a CSS counter, so they are never typed, never wrong, and never

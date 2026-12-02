@@ -19,12 +19,14 @@ import { stateDesc, figuresIn, DESC_LIMIT } from './state-desc.mjs';
 // links them or puts them in the sitemap. See the note at the top of lessons.mjs.
 import { LESSONS_APPROVED, lessons, lessonsIndexBody, LESSONS_BASE } from './lessons.mjs';
 import { floridaCountyPages, floridaCountyGuideSection } from './fl-counties.mjs';
+import { loadPolarLinks, homePlaybooksSection, statePlaybookSection, polarLinkProblems, PAGE_FREE_LINE, HERO_FREE_NOTE, ABOUT_FREE_NOTE } from './polar-offers.mjs';
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BASE = path.resolve(here, '..');
 const DATA = path.join(BASE, 'data');
 const PUB = path.join(BASE, 'public');
+const POLAR = loadPolarLinks(DATA);
 // The canonical address, the sitemap and the link previews are all built from this.
 // Both workers.dev addresses are permanent 301s to theplatbook.com now, so neither can ever be
 // the canonical one: a canonical link pointing at a redirect tells search engines the page does
@@ -460,7 +462,7 @@ ${body}
 </main>
 <footer class="foot">
   <p class="disclaimer">${DISCLAIMER}</p>
-  <p>Free for everyone. Data from state statutes and county offices; see each state page for sources. <a href="/about/#report">Report an error</a>.</p>
+  <p>${PAGE_FREE_LINE} Data from state statutes and county offices; see each state page for sources. <a href="/about/#report">Report an error</a>.</p>
   <p class="muted">Map shapes: U.S. Census Bureau cartographic boundaries (via us-atlas).</p>
 </footer>
 <script src="${JS_SRC}" defer></script>
@@ -492,7 +494,7 @@ function homePage() {
 <section class="hero">
   <p class="eyebrow">Free · 50 states + DC · ${total.toLocaleString('en-US')} county and town records</p>
   <h1>Tax lien &amp; tax deed rules, county by county</h1>
-  <p class="lede">Sale type, redemption window, interest or penalty rules and the official auction platform for every state. No sign-up, no paywall.</p>
+  <p class="lede">Sale type, redemption window, interest or penalty rules and the official auction platform for every state. No sign-up, no paywall. ${HERO_FREE_NOTE}</p>
   <div class="search" role="search">
     <label for="q" class="sr">Search states and counties</label>
     <input id="q" type="search" placeholder="Search a state or county…" autocomplete="off" enterkeyhint="search">
@@ -506,6 +508,7 @@ function homePage() {
   <p><a class="btn" href="${sheetHref('home')}">Get the Rules Sheet free</a></p>
   <p class="muted">Free in exchange for an email address. Everything on this site stays free to read either way.</p>
 </section>` : ''}
+${homePlaybooksSection(Object.fromEntries(states.map((s) => [s.code, s.name])), POLAR, isPending)}
 <section class="home-grid">
   <div class="map-wrap">${nationalMap()}${legend}</div>
   <div>
@@ -652,6 +655,7 @@ ${PEND ? '' : L ? auditedProse(st, L) : `<section class="prose">
 
 ${st.rules ? `<section class="prose rules"><h2>Detailed state rules</h2>${renderValue(Object.fromEntries(Object.entries(st.rules).filter(([k]) => k !== 'type')))}</section>` : ''}`}
 
+${statePlaybookSection(st.name, st.code, POLAR, { pending: !!PEND })}
 <section class="prose">
   <h2>Sources</h2>
   <ul>${sources.map((s) => `<li>${s}</li>`).join('')}</ul>
@@ -688,7 +692,7 @@ const aboutPage = () => page({ title: 'About — Platbook', desc: 'What Platbook
 <section class="prose narrow">
   <h1>About this directory</h1>
   <p>Platbook is a free reference for people researching tax lien and tax deed sales in the United States. It covers all 50 states and Washington, DC, with ${states.reduce((n, s) => n + s.counties.length, 0).toLocaleString('en-US')} county, parish, borough and town records.</p>
-  <p>Everything here is free. There is no sign-up and nothing is locked.</p>${SHEET_LISTED ? `
+  <p>Everything here is free. There is no sign-up and nothing is locked. ${ABOUT_FREE_NOTE}</p>${SHEET_LISTED ? `
   <p>There is also the <a href="${sheetHref('about')}">Rules Sheet</a>: ${SHEET.stateCount} of the audited states on one page, ${num(SHEET.rows)} rows, each with its statute, the official link, the date checked and the quote it rests on. It is free in exchange for an email address. Nothing on the pages above moves behind it.</p>` : ''}
   <h2>Where the data comes from</h2>
   <ul>
@@ -1354,4 +1358,24 @@ console.log(`Extras: ${sales.length} upcoming sale dates in the next 12 months a
   }
   const blocks = [...pages.values()].reduce((n, h) => n + (h.match(/application\/ld\+json/g) || []).length, 0);
   console.log(`Structured data: ${blocks} blocks over ${pages.size} pages, zero errors`);
+}
+
+// ---------- the 2026 Playbook checkout links are the ones in the data file ----------
+// Reads the built homepage and every state page. A Playbook state must carry its own
+// checkout URL plus the three shared ones, each as a new-tab link. A pending state must
+// not use a product title that names a sale type, a rate or a redemption. An en dash or
+// an em dash in the new copy fails the build.
+{
+  const problems = polarLinkProblems({
+    home: otherBuiltPages.get('/'),
+    about: otherBuiltPages.get('/about/'),
+    statePages: builtStatePages,
+    links: POLAR,
+    isPending,
+  });
+  if (problems.length) {
+    console.error(`\nbuild-site: FAIL - Polar Playbook links (${problems.length} problems)\n${problems.map((x) => '  - ' + x).join('\n')}\n`);
+    process.exit(1);
+  }
+  console.log('Polar Playbook links: 23 checkout URLs on /, 4 on each of 20 state pages, no en or em dashes in the new copy');
 }
